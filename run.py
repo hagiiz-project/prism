@@ -79,10 +79,23 @@ def cmd_sync(a):
     """Googleスプレッドシート → data/listings.csv"""
     sid = a.sheet or os.environ.get("SHEET_ID", "")
     if not sid:
+        # Actions の実行結果に黄色い警告として出す。緑のチェックだけでは気づけないため。
+        print("::warning title=スプレッドシートを読んでいません::SHEET_ID が未設定です。"
+              "サイトはリポジトリ内の data/listings.csv（古い台帳）のまま公開されます。")
         print("SHEET_ID が指定されていません。--sheet か環境変数 SHEET_ID を設定してください。")
         print("設定がないので、いまの data/listings.csv をそのまま使います。"); return
     rows = sheet.parse(sheet.fetch(sid, a.name))
+    # 番号は「シートの何行目か」で決める（毎週の更新取得 weeklyUpdate と同じ数え方）。
+    # 見送りの行を除いたあとで数えると番号がずれ、新着が別の掲載に付いてしまう。
+    for n, r in enumerate(rows, start=1):
+        if not str(r.get("id") or "").strip(): r["id"] = n
     ok, ng = sheet.validate(rows)
+    if not ok:
+        # 列名の違いなどで1件も通らなかったとき、空のサイトを公開しない。
+        print("::error title=公開できる掲載が0件です::シートの1行目の列名"
+              "（url / title / provider / description）を確認してください。今回は公開を止めます。")
+        for i, t, why in ng[:10]: print(f"   {i}行目 {t[:28]:<30} {why}")
+        raise SystemExit(1)
     write_csv(a.out, schema.LISTINGS, [{k: r.get(k, "") for k in schema.header(schema.LISTINGS)} for r in ok])
     print(f"シートから {len(rows)}行 取得 → 公開 {len(ok)}件 / 見送り {len(ng)}件 → {a.out}")
     for i, t, why in ng[:20]:
@@ -98,11 +111,32 @@ def cmd_sync_stream(a):
     try:
         rows = sheet.parse(sheet.fetch(sid, a.name))
     except Exception as e:
+        print(f"::warning title=今週の更新を読めません::stream シートを読めませんでした（{e}）。")
         print(f"stream シートを読めませんでした（{e}）。空のまま進めます。")
         write_csv(a.out, schema.STREAM, []); return
     ok = [r for r in rows if (r.get("title") or "").strip() and (r.get("status") or "ok") != "hidden"]
+    bad = 0
+    for r in ok:
+        # シートの日付は「2026/07/25」の形で届く。サイト側が読める「2026-07-25」に直す。
+        iso = iso_date(r.get("published_at"))
+        if iso: r["published_at"] = iso
+        else: bad += 1
     write_csv(a.out, schema.STREAM, ok)
     print(f"stream シートから {len(rows)}行 → 表示対象 {len(ok)}件 → {a.out}")
+    if bad: print(f"::warning title=日付を読めない行があります::published_at を読めない行が {bad}件あります。")
+
+def iso_date(v):
+    """'2026/07/25'・'2026/7/5 5:00:00'・'2026-07-25T05:00:00Z' などを ISO 形式にそろえる。読めなければ空。"""
+    import re
+    s = str(v or "").strip()
+    m = re.match(r"^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?", s)
+    if not m: return ""
+    y, mo, d, h, mi, se = m.groups()
+    try:
+        return datetime(int(y), int(mo), int(d), int(h or 0), int(mi or 0), int(se or 0),
+                        tzinfo=timezone.utc).isoformat(timespec="seconds")
+    except ValueError:
+        return ""
 
 def cmd_decompose(a):
     rows, out = rows_from(a.inp), []
