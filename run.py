@@ -90,10 +90,10 @@ def cmd_sync(a):
     for n, r in enumerate(rows, start=1):
         if not str(r.get("id") or "").strip(): r["id"] = n
     ok, ng = sheet.validate(rows)
-    if not ok:
-        # 列名の違いなどで1件も通らなかったとき、空のサイトを公開しない。
-        print("::error title=公開できる掲載が0件です::シートの1行目の列名"
-              "（url / title / provider / description）を確認してください。今回は公開を止めます。")
+    if not ok or len(ng) > len(ok):
+        # 列のずれなどで大半の行が通らなかったとき、ほとんど空のサイトを公開しない。
+        print(f"::error title=掲載の大半が公開できません::シート {len(rows)}行のうち、公開できるのは {len(ok)}件だけです。"
+              "列名と中身がずれていないか（url / title / provider / description）を確認してください。今回は公開を止めます。")
         for i, t, why in ng[:10]: print(f"   {i}行目 {t[:28]:<30} {why}")
         raise SystemExit(1)
     write_csv(a.out, schema.LISTINGS, [{k: r.get(k, "") for k in schema.header(schema.LISTINGS)} for r in ok])
@@ -115,6 +115,15 @@ def cmd_sync_stream(a):
         print(f"stream シートを読めませんでした（{e}）。空のまま進めます。")
         write_csv(a.out, schema.STREAM, []); return
     ok = [r for r in rows if (r.get("title") or "").strip() and (r.get("status") or "ok") != "hidden"]
+    # listings で auto_update を FALSE にした掲載は、溜まっている新着も出さない。
+    # （関係のない記事を拾ってしまう掲載を、listings の1セルで止められるようにする）
+    off = set()
+    if os.path.exists(a.listings):
+        off = {str(r.get("id") or "").strip() for r in rows_from(a.listings)
+               if str(r.get("auto_update") or "").strip().upper() == "FALSE"}
+    stopped = [r for r in ok if str(r.get("listing_id") or "").strip() in off]
+    ok = [r for r in ok if str(r.get("listing_id") or "").strip() not in off]
+    if stopped: print(f"auto_update=FALSE の掲載の新着 {len(stopped)}件は表示しません。")
     bad = 0
     for r in ok:
         # シートの日付は「2026/07/25」の形で届く。サイト側が読める「2026-07-25」に直す。
@@ -184,7 +193,8 @@ if __name__ == "__main__":
     e = s.add_parser("sync"); e.add_argument("--sheet"); e.add_argument("--name", default="listings")
     e.add_argument("--out", default="data/listings.csv"); e.set_defaults(f=cmd_sync)
     g = s.add_parser("sync-stream"); g.add_argument("--sheet"); g.add_argument("--name", default="stream")
-    g.add_argument("--out", default="data/stream.csv"); g.set_defaults(f=cmd_sync_stream)
+    g.add_argument("--out", default="data/stream.csv"); g.add_argument("--listings", default="data/listings.csv")
+    g.set_defaults(f=cmd_sync_stream)
     d = s.add_parser("coverage"); d.add_argument("--in", dest="inp", default="data/listings.csv")
     d.set_defaults(f=cmd_coverage)
     a = p.parse_args(); a.f(a)
