@@ -27,26 +27,28 @@ jobs:
 
       - name: 設定の確認（値は表示されません）
         env:
-          SHEET_ID: ${{ secrets.SHEET_ID }}
+          LISTINGS_CSV_URL: ${{ secrets.LISTINGS_CSV_URL }}
+          STREAM_CSV_URL: ${{ secrets.STREAM_CSV_URL }}
           AI_ENDPOINT: ${{ secrets.AI_ENDPOINT }}
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
           AMAZON_TAG: ${{ secrets.AMAZON_TAG }}
         run: |
           chk() { if [ -n "$2" ]; then echo "  OK   $1"; else echo "  未設定 $1"; fi }
           echo "登録されているSecrets:"
-          chk SHEET_ID      "$SHEET_ID"
+          chk LISTINGS_CSV_URL "$LISTINGS_CSV_URL"
+          chk STREAM_CSV_URL   "$STREAM_CSV_URL"
           chk AI_ENDPOINT   "$AI_ENDPOINT"
           chk CONTACT_EMAIL "$CONTACT_EMAIL"
           chk AMAZON_TAG    "$AMAZON_TAG"
 
       - name: スプレッドシートから取り込む
         env:
-          SHEET_ID: ${{ secrets.SHEET_ID }}
+          LISTINGS_CSV_URL: ${{ secrets.LISTINGS_CSV_URL }}
         run: python3 run.py sync --out data/listings.csv
 
       - name: 今週の更新を取り込む
         env:
-          SHEET_ID: ${{ secrets.SHEET_ID }}
+          STREAM_CSV_URL: ${{ secrets.STREAM_CSV_URL }}
         run: python3 run.py sync-stream --out data/stream.csv
 
       - name: 物品分解
