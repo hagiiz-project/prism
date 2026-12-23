@@ -75,16 +75,69 @@ def cmd_submit(a):
         write_csv(a.csv, schema.LISTINGS, [listing])
         print(f"→ {a.csv} に1行書き出しました。data/listings.csv に貼り足してください。")
 
+# ── スプレッドシートの読み取り ─────────────────────────────
+# 「ウェブに公開」で出る、タブごとのCSVリンクを読む（LISTINGS_CSV_URL / STREAM_CSV_URL）。
+# シートIDで読む方式（SHEET_ID）は、ファイル全体を「リンクを知っている全員」に共有しないと
+# 401 になる。同じファイルに「みんなの声」があるので、その共有はしない。
+CSV_ENV  = {"listings": "LISTINGS_CSV_URL", "stream": "STREAM_CSV_URL"}
+MUST_COL = {"listings": ("url", "title", "provider"), "stream": ("listing_id", "published_at")}
+JA_NAME  = {"listings": "listings", "stream": "stream"}
+
+class SheetError(Exception): pass
+
+def read_sheet(kind, sid="", name=""):
+    """kind = 'listings' か 'stream'。行のリストを返す。読めなければ SheetError。"""
+    import urllib.error
+    env = CSV_ENV[kind]
+    url = os.environ.get(env, "").strip()
+    if url:
+        if "docs.google.com" in url and "output=csv" not in url:
+            raise SheetError(f"{env} がCSVのリンクではありません。「ウェブに公開」の画面で"
+                             "「カンマ区切り形式（.csv）」を選んだときのリンクを登録してください。")
+        req = urllib.request.Request(url, headers={"User-Agent": "PrismSync/0.2"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                text = r.read().decode("utf-8-sig", "replace")
+        except urllib.error.HTTPError as e:
+            raise SheetError(f"{env} のリンクを開けません（HTTP {e.code}）。"
+                             f"{JA_NAME[kind]} タブが「ウェブに公開」されているか確認してください。")
+        except Exception as e:
+            raise SheetError(f"{env} のリンクを開けません（{type(e).__name__}）。")
+    elif sid:
+        try:
+            text = sheet.fetch(sid, name or kind)
+        except Exception as e:
+            why = f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else type(e).__name__
+            raise SheetError(f"シートIDでは読めません（{why}）。Secrets に {env} を登録してください。")
+    else:
+        return None                       # 設定なし
+    if text.lstrip()[:1] == "<":
+        raise SheetError(f"{env} からCSVではなくウェブページが返りました。"
+                         "「カンマ区切り形式（.csv）」のリンクを登録してください。")
+    rows = sheet.parse(text.lstrip("\ufeff"))
+    head = set(rows[0].keys()) if rows else set()
+    if rows and not all(c in head for c in MUST_COL[kind]):
+        other = "stream" if kind == "listings" else "listings"
+        if all(c in head for c in MUST_COL[other]):
+            raise SheetError(f"{env} に {other} タブのリンクが入っています。2つのリンクが逆です。")
+        raise SheetError(f"{env} の1行目に {' / '.join(MUST_COL[kind])} の列がありません。")
+    return rows
+
+
 def cmd_sync(a):
     """Googleスプレッドシート → data/listings.csv"""
     sid = a.sheet or os.environ.get("SHEET_ID", "")
-    if not sid:
+    try:
+        rows = read_sheet("listings", sid, a.name)
+    except SheetError as e:
+        # 止める。公開中のサイトは前回のまま残る。
+        print(f"::error title=スプレッドシートを読めません::{e} 今回は公開を止めます。")
+        raise SystemExit(1)
+    if rows is None:
         # Actions の実行結果に黄色い警告として出す。緑のチェックだけでは気づけないため。
-        print("::warning title=スプレッドシートを読んでいません::SHEET_ID が未設定です。"
+        print("::warning title=スプレッドシートを読んでいません::LISTINGS_CSV_URL が未設定です。"
               "サイトはリポジトリ内の data/listings.csv（古い台帳）のまま公開されます。")
-        print("SHEET_ID が指定されていません。--sheet か環境変数 SHEET_ID を設定してください。")
         print("設定がないので、いまの data/listings.csv をそのまま使います。"); return
-    rows = sheet.parse(sheet.fetch(sid, a.name))
     # 番号は「シートの何行目か」で決める（毎週の更新取得 weeklyUpdate と同じ数え方）。
     # 見送りの行を除いたあとで数えると番号がずれ、新着が別の掲載に付いてしまう。
     for n, r in enumerate(rows, start=1):
@@ -105,14 +158,14 @@ def cmd_sync(a):
 def cmd_sync_stream(a):
     """Googleスプレッドシートの stream シート → data/stream.csv"""
     sid = a.sheet or os.environ.get("SHEET_ID", "")
-    if not sid:
-        print("SHEET_ID が未設定のため、更新の取り込みは行いません。"); 
-        write_csv(a.out, schema.STREAM, []); return
     try:
-        rows = sheet.parse(sheet.fetch(sid, a.name))
-    except Exception as e:
-        print(f"::warning title=今週の更新を読めません::stream シートを読めませんでした（{e}）。")
-        print(f"stream シートを読めませんでした（{e}）。空のまま進めます。")
+        rows = read_sheet("stream", sid, a.name)
+    except SheetError as e:
+        # 止めない。掲載は公開し、「今週の更新」だけ空にする。
+        print(f"::warning title=今週の更新を読めません::{e}")
+        write_csv(a.out, schema.STREAM, []); return
+    if rows is None:
+        print("::warning title=今週の更新を読んでいません::STREAM_CSV_URL が未設定です。")
         write_csv(a.out, schema.STREAM, []); return
     ok = [r for r in rows if (r.get("title") or "").strip() and (r.get("status") or "ok") != "hidden"]
     # listings で auto_update を FALSE にした掲載は、溜まっている新着も出さない。
