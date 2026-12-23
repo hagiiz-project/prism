@@ -22,6 +22,10 @@ LISTINGS = [
  ("fail_count","連続失敗回数。システムが書く"),
  ("submit_route","own / public / found。どの経路で投稿されたか"),
  ("submit_note","投稿者の言葉。経路③では「どこで出会ったか・何がおもしろかったか」"),
+ ("image_url","写真のURL。https:// で始まるもの"),
+ ("image_credit","写真の出典。詳細ページに「写真：○○」と出る"),
+ ("image_ok","TRUE=掲載の許諾が取れている。TRUE のものだけ写真を表示する"),
+ ("hagiiz_relation","HagiiZの関わり方を1文で。空なら無関係"),
  ("status","active / needs_review / stale / gone"),("updated_at","ISO8601"),
 ]
 MATERIALS = [
