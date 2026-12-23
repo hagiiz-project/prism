@@ -14,13 +14,15 @@
    ・アクセント色は --accent の1色。分野の色は点と、写真なしカードの淡い地にだけ使う
    ・角丸は --r、影は --shadow の1種類ずつ
    ・本文16px以上、補助の文字は14px以上、押せる要素は高さ44px以上
+   ・線は3段階。--rule＝区切り、--edge＝ボタンや枠、--line＝入力欄（ここだけ濃くして、どこに書くかを見失わせない）
+   ・太さ：見出しとカードの題は700、ボタン・チップ・ラベルは500
    ・書体は「博士の福利厚生」と同じ。欧文と数字は Jost、和文は Noto Sans JP（太さ 400／500／700）。
      Google Fonts から読み込む。見出しは太さ500で、字間を詰める（palt）。変えるときは上の <link> と --f-body を直す
    ・トップの背景画像は site/assets/hero.webp（.jpg .png でも可）を置くと入る。高さは --hero-h
    ───────────────────────────────────────────── */
 :root{
  --ink:#16181d;--ink2:#434a56;--ink3:#5b6370;
- --bg:#fff;--soft:#f4f4f1;--rule:#e2e2dd;--line:#85857f;
+ --bg:#fff;--soft:#f4f4f1;--rule:#e2e2dd;--edge:#cfcfc8;--line:#85857f;
  --accent:#20349a;--accent-soft:#e9ecf8;
  --r:10px;--shadow:0 10px 28px rgba(22,24,29,.14);
  --w:1160px;--hero-h:200px;
@@ -33,8 +35,9 @@ html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:400;font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-align:left;padding:0}
 h1,h2,h3,p{margin:0}
-h1,h2,h3{line-height:1.5;color:var(--ink);font-weight:700}
-h1,h2,.q,.find label,.tagline,.qcard b{font-family:var(--f-head);font-weight:500;font-feature-settings:"palt"}
+h1,h2,h3{line-height:1.4;color:var(--ink);font-weight:700}
+h1,h2,.q,.find label,.qcard b{font-family:var(--f-head);font-weight:700;letter-spacing:-.01em;font-feature-settings:"palt"}
+.cnt b,.chip .n,.row .n,.fo .c,.meta .cost,.sec-hd .sub{font-variant-numeric:tabular-nums}
 b,strong{font-weight:700}
 a{color:inherit}
 img,svg{max-width:100%}
@@ -48,113 +51,113 @@ main:focus{outline:none}
 ruby{ruby-align:center}
 rt{font-size:.48em;font-weight:400;letter-spacing:-.08em}
 
-/* ヘッダー：ロゴ／さがす／掲載する（小さく）。折り返さない */
+/* ヘッダー：広い画面では項目が横に並び、狭い画面では ロゴ／さがす／掲載する／メニュー の1行。折り返さない */
 header{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--rule)}
-.hd{max-width:var(--w);margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.hd{max-width:var(--w);margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:2px;flex-wrap:nowrap}
 .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;min-height:44px;white-space:nowrap;margin-right:auto;letter-spacing:.02em}
-.nv{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-weight:700;white-space:nowrap;border-radius:var(--r)}
+.nv{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-weight:500;white-space:nowrap;border-radius:var(--r)}
 .nv:hover{background:var(--soft)}
-.nv.post{font-size:14px;border:1px solid var(--line);margin-left:4px}
+.nv.x{display:none;font-size:15px}
+.nv.who-now{gap:6px;font-size:14px;color:var(--accent);background:var(--accent-soft);margin-left:4px}
+.nv.who-now .ic{width:20px;height:20px}
+.nv.post{font-size:14px;border:1px solid var(--edge);margin-left:6px}
+.nv.menu{width:44px;justify-content:center;padding:0;margin-left:2px}
+.hd-panel{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-top:1px solid var(--rule);box-shadow:var(--shadow);padding:2px 20px 10px}
+.hd-panel .row:last-child{border-bottom:0}
+@media(min-width:960px){.nv.x{display:inline-flex}.nv.menu,.hd-panel{display:none}}
+@media(max-width:380px){.nv.post{display:none}}
 
 /* ボタン類 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--r);background:var(--accent);color:#fff;font-weight:700;text-decoration:none;text-align:center;white-space:nowrap}
-.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--edge);font-weight:500}
+.btn.ghost:hover{border-color:var(--ink)}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
-.lnk{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 2px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.lnk{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 2px;font-weight:500;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);font-weight:700;text-align:center;text-decoration:none;line-height:1.3}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:var(--r);background:var(--bg);font-weight:500;text-align:center;text-decoration:none;line-height:1.3}
 .chip:hover{border-color:var(--ink)}
-.chip .n{font-size:14px;font-weight:500;color:var(--ink3)}
+.chip .n{font-size:14px;font-weight:400;color:var(--ink3)}
 .chip[aria-pressed=true],.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip[aria-pressed=true] .n,.chip.on .n{color:#fff}
 .hint{font-size:14px;color:var(--ink2);line-height:1.7}
 
-/* 最初の画面：見出しと合言葉（背景画像の帯）→ 立場のボタン → すぐ掲載 */
-section{margin-top:56px}
-.hero{margin-top:0;background:var(--soft) center/cover no-repeat}
-.hero .wrap{display:flex;align-items:flex-end;min-height:var(--hero-h);padding-top:28px;padding-bottom:26px}
-.hero-t{max-width:42em}
-.has-img{--hero-h:240px}
-.has-img .hero-t{background:var(--bg);border-radius:var(--r);padding:18px 26px 20px}   /* 画像の上でも読めるよう、文字は白い札にのせる */
-.hero h1{font-size:clamp(25px,3.3vw,38px);line-height:1.5}
+/* 最初の画面：見出し・合言葉・検索（帯）→ 立場のボタン → すぐ掲載。
+   帯の地は、背景画像（site/assets/hero.*）が入るまで、分野の色をごく淡くぼかして敷く。画像が入ると置き換わる */
+section{margin-top:72px}
+.hero{margin-top:0;border-bottom:1px solid var(--rule);background-color:var(--bg);
+ background-image:radial-gradient(60% 120% at 92% 0%,rgba(59,91,255,.13),transparent 62%),
+  radial-gradient(45% 100% at 66% 105%,rgba(240,64,127,.10),transparent 60%),
+  radial-gradient(42% 95% at 6% 8%,rgba(0,175,186,.11),transparent 60%),
+  radial-gradient(34% 80% at 36% 112%,rgba(224,168,0,.11),transparent 60%)}
+.hero.has-img{background-size:cover;background-position:center}
+.hero .wrap{display:flex;align-items:flex-end;min-height:var(--hero-h);padding-top:clamp(22px,3vw,38px);padding-bottom:clamp(20px,2.6vw,30px)}
+.hero-t{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:16px 48px;align-items:end}   /* 左に見出し、右に検索 */
+.hero-t.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.hero-t{grid-template-columns:minmax(0,1fr)}}
+:root{--hero-h:0px}
+.has-img{--hero-h:250px}
+.has-img .hero-t{background:var(--bg);border-radius:var(--r);padding:20px 26px 22px}   /* 画像の上でも読めるよう、文字と検索は白い札にのせる */
+.hero h1{font-size:clamp(26px,3.5vw,42px);line-height:1.3;letter-spacing:-.02em}
 .ph{display:inline-block}
-.tagline{font-size:clamp(17px,1.9vw,22px);line-height:1.6;margin-top:8px}
+.tagline{font-size:clamp(16px,1.6vw,19px);font-weight:500;color:var(--ink2);line-height:1.6;margin-top:10px}
+.hero .find label{font-size:16px;margin-bottom:6px}
+.q-row{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
 .q{font-size:20px;margin:0 0 4px}
 .whosec{margin-top:28px}
 .whos{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:8px}
-.who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:94px;padding:10px 4px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);font-weight:700;line-height:1.3;text-align:center}
+.who{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:94px;padding:10px 4px;border:1px solid var(--edge);border-radius:var(--r);background:var(--bg);font-weight:500;line-height:1.3;text-align:center}
 .who .ic{width:34px;height:34px;color:var(--ink2)}
 .who:hover{border-color:var(--ink)}
-.who[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.who[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .who[aria-pressed=true] .ic{color:#fff}
 .who[aria-expanded=true]{background:var(--soft)}
 .goals{margin-top:22px}
 .goals .q{margin:0 0 10px}
+#home-list{margin-top:34px}
 @media(max-width:900px){
  .whos{display:flex;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding:2px 20px 8px;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:thin}
  .who{flex:0 0 112px;scroll-snap-align:start}
 }
 @media(max-width:600px){
- :root{--hero-h:0px}
- .has-img{--hero-h:210px}
- .hero .wrap{padding-top:20px;padding-bottom:18px}
- .has-img .hero-t{padding:14px 18px 16px}
+ .has-img{--hero-h:240px}
+ .has-img .hero-t{padding:14px 16px 16px}
+ .hero .hint.idle,.only-wide{display:none}       /* 狭い画面では、説明の1行は入力を始めてから出す */
  .whosec{margin-top:22px}
+ #home-list{margin-top:30px}
 }
 
-/* 掲載の横に、新着が縦に流れる */
-.home2{display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:36px;align-items:start;margin-top:36px}
-.home2.solo{grid-template-columns:minmax(0,1fr)}
-.home2>section{margin-top:0}
-.home2:not(.solo) .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.tick{position:sticky;top:72px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);overflow:hidden}
-.tick-hd{display:flex;align-items:center;gap:10px;padding:8px 6px 0 16px}
-.tick-hd h2{font-size:19px}
-.tick-hd .n{font-size:14px;color:var(--ink2)}
-.tick-btn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--r);color:var(--ink2)}
-.tick-btn:hover{background:var(--soft);color:var(--ink)}
-.tick-note{padding:0 16px 10px}
-.tick-view{height:min(500px,calc(100vh - 300px));min-height:240px;overflow:hidden;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.tick-roll{animation:tick var(--dur,60s) linear infinite;animation-delay:var(--off,0s)}
-.tick-view:hover .tick-roll,.tick-view:focus-within .tick-roll,.tick.paused .tick-roll{animation-play-state:paused}
-.tick.still .tick-roll{animation:none}
-.tick.still .tick-view{overflow-y:auto}
-@keyframes tick{to{transform:translateY(-50%)}}
-.ti{display:block;padding:11px 16px 12px;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
+/* 今週の更新：止まった横並び。まず4件、ボタンで残りも開く */
+.upd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px;border-top:1px solid var(--rule)}
+@media(max-width:1000px){.upd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.upd{grid-template-columns:minmax(0,1fr)}}
+.ti{display:block;padding:12px 0 13px;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
 .ti .f,.ti .p{display:block;font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ti b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.5;min-height:3em}
 .ti:hover b{text-decoration:underline;text-underline-offset:3px}
-.tick-more{margin:0 16px}
-@media(max-width:1000px){
- .home2{grid-template-columns:minmax(0,1fr);gap:40px}
- .home2:not(.solo) .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .tick{position:static}
- .tick-view{height:282px;min-height:0}
-}
-@media(max-width:700px){.home2:not(.solo) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home2{margin-top:28px}}
-@media (prefers-reduced-motion:reduce){.tick-roll{animation:none}.tick-view{overflow-y:auto}.ti.dup{display:none}}
 
-/* 入力欄は1つ */
-.find{margin-top:56px;scroll-margin-top:72px}
-.find label{display:block;font-size:20px;margin-bottom:8px}
+/* 入力欄は1つ（トップでは見出しのすぐ下、一覧ではページの頭） */
+.find{scroll-margin-top:72px}
+.find label{display:block;font-size:18px;margin-bottom:8px}
 .findrow{display:flex;gap:8px}
 .findrow input{flex:1 1 auto;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:var(--r);padding:0 14px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);-webkit-appearance:none;appearance:none}
 .findrow input:focus{outline:3px solid var(--accent);outline-offset:1px}
 .find .hint{margin-top:8px}
 .words{margin-top:12px}
-.answer{margin-top:16px;background:var(--soft);border-radius:var(--r);padding:16px 18px}
+#ai-result{margin-top:28px;scroll-margin-top:72px}
+.answer{background:var(--soft);border-radius:var(--r);padding:16px 18px}
+.answer+.answer{margin-top:12px}
 .answer b{display:block;font-size:14px;color:var(--ink2);margin-bottom:4px}
 .answer .hint{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
 
 /* 見出しの行 */
-.sec-hd{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:18px}
-.sec-hd h2{font-size:23px}
+.sec-hd{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:20px}
+.sec-hd h2{font-size:clamp(21px,2.2vw,25px)}
 .sec-hd .sub{font-size:14px;color:var(--ink2)}
 .sec-hd .more{margin-left:auto}
 .pg{font-size:clamp(25px,3vw,34px)}
 .pg+.find{margin-top:16px}
 .lead{margin-top:10px;color:var(--ink2);max-width:44em}
-.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-weight:700;color:var(--ink2);text-decoration:none;margin:10px 0 6px -6px;padding:0 6px}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-weight:500;color:var(--ink2);text-decoration:none;margin:10px 0 6px -6px;padding:0 6px}
 .back:hover{color:var(--ink)}
 
 /* カード：上に写真（4:3）、下に 形式・タイトル（2行まで）・提供者・対象・費用。
@@ -164,17 +167,18 @@ section{margin-top:56px}
 @media(max-width:1000px){.grid,.layout .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.grid,.layout .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}}
 .card{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:inherit;border-radius:var(--r)}
-.plate{display:block;position:relative;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:var(--t,var(--soft));transition:box-shadow .15s}
+.plate{display:block;position:relative;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;transition:box-shadow .15s;
+ background-color:var(--t,var(--soft));background-image:radial-gradient(rgba(22,24,29,.13) .8px,transparent 1px);background-size:14px 14px}   /* 細かい点＝図鑑の方眼。写真がのると隠れる */
 .plate>svg{position:absolute;inset:0;margin:auto;width:34%;height:34%;color:var(--d,var(--ink3));stroke-width:1.15}
 .plate>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:var(--t,var(--soft))}
 .card:hover .plate{box-shadow:var(--shadow)}
 .card:hover .ttl{text-decoration:underline;text-underline-offset:3px}
-.fmt{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px;font-weight:700;color:var(--ink2);margin-top:10px;line-height:1.5}
+.fmt{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px;font-weight:500;color:var(--ink2);margin-top:10px;line-height:1.5}
 .fmt>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:var(--c,transparent);border:1.5px solid var(--c,var(--ink3))}
-.ttl{font-size:16px;font-weight:700;line-height:1.45;margin-top:3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.9em}
+.ttl{font-size:16px;font-weight:700;line-height:1.45;margin-top:3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .prov{font-size:14px;color:var(--ink2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--ink2);margin-top:2px}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--ink2);margin-top:auto;padding-top:6px}   /* 対象と費用は、カードの下端にそろえる */
 .meta .aud{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meta .cost{flex:0 0 auto;font-weight:700;color:var(--ink);white-space:nowrap}
 .morerow{margin-top:26px}
@@ -190,9 +194,9 @@ section{margin-top:56px}
 .row .tx span{display:block;font-size:14px;color:var(--ink2);line-height:1.6}
 .row .n{flex:0 0 auto;font-size:14px;color:var(--ink2);white-space:nowrap}
 .row .go{color:var(--ink3)}
-.framed{border:1px solid var(--line);border-radius:var(--r);padding:4px 16px}
+.framed{border:1px solid var(--edge);border-radius:var(--r);padding:4px 16px}
 .framed .row:last-child{border-bottom:0}
-.framed.rows{border-top:1px solid var(--line)}
+.framed.rows{border-top:1px solid var(--edge)}
 
 /* HagiiZが関わったもの：関わり方を明記した枠 */
 .hz .row{align-items:flex-start;padding:14px 4px}
@@ -206,7 +210,7 @@ section{margin-top:56px}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
 .cnt{font-size:16px;color:var(--ink2)}
 .cnt b{font-size:28px;font-weight:700;color:var(--ink);margin-right:4px;line-height:1}
-.sortsel,select.in{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;font:inherit;font-size:16px;font-weight:700;background:var(--bg);color:var(--ink);max-width:100%}
+.sortsel,select.in{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;font:inherit;font-size:16px;font-weight:500;background:var(--bg);color:var(--ink);max-width:100%}
 .chipbar{margin-bottom:16px}
 .chipbar .chip{font-size:14px}
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;margin-top:8px}
@@ -238,9 +242,9 @@ section{margin-top:56px}
 .dhead figure{margin:0}
 .dhead figcaption{font-size:14px;color:var(--ink2);margin-top:6px}
 .dhead h1{font-size:clamp(23px,2.8vw,30px);margin-top:6px}
-.dline{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;font-weight:700;color:var(--ink2);line-height:1.6}
+.dline{display:flex;flex-wrap:wrap;align-items:center;font-size:14px;font-weight:500;color:var(--ink2);line-height:1.6}
 .dline>span{display:inline-flex;align-items:center;gap:7px}
-.dline>span+span::before{content:"";width:1px;height:1em;background:var(--line);margin:0 3px 0 10px}
+.dline>span+span::before{content:"";width:1px;height:1em;background:var(--edge);margin:0 3px 0 10px}
 .dprov{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;color:var(--ink2)}
 .dprov img{width:20px;height:20px;border-radius:4px}
 .tag{display:inline-block;font-size:14px;border:1px solid var(--rule);border-radius:var(--r);padding:1px 9px;color:var(--ink2);margin:0 6px 6px 0}
@@ -250,7 +254,7 @@ section{margin-top:56px}
 .tags{margin-top:16px}
 .panel{border:1px solid var(--rule);border-radius:var(--r);padding:18px 20px}
 .panel.soft{background:var(--soft);border-color:var(--soft)}
-.panel.key{border-color:var(--line)}
+.panel.key{border-color:var(--edge)}
 .panel h3{font-size:16px;font-weight:700;margin-bottom:8px}
 .panel ul,.panel ol{margin:0;padding-left:1.3em}
 .panel li{margin:2px 0}
@@ -289,10 +293,9 @@ section{margin-top:56px}
 .msg{margin-top:12px;padding:12px 14px;border-radius:var(--r);font-weight:700}
 .msg.ok{background:var(--accent-soft);color:var(--accent)}
 .msg.ng{border:2px solid var(--ink)}
-.fbwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px}
-.fbwrap.solo{grid-template-columns:minmax(0,640px)}
-@media(max-width:900px){.fbwrap{grid-template-columns:minmax(0,1fr)}}
-.fblist{display:flex;flex-direction:column;gap:12px;max-height:560px;overflow:auto}
+.fblist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:520px;overflow:auto}
+@media(max-width:760px){.fblist{grid-template-columns:minmax(0,1fr)}}
+.fbform{max-width:640px;margin-top:16px}
 .fb .by{font-size:14px;color:var(--ink2)}
 .fb .by b{color:var(--ink);font-weight:700;margin-right:8px}
 .fb .reply{margin-top:10px;padding:10px 14px;background:var(--soft);border-radius:var(--r)}
@@ -324,11 +327,10 @@ body.kids .who .ic{color:var(--accent)}
 body.kids .who[aria-pressed=true] .ic{color:#fff}
 body.kids .hero h1,body.kids .tagline,body.kids .who,body.kids .q,body.kids .sec-hd h2,body.kids .pg,body.kids .lead,body.kids .chip,body.kids .btn,body.kids .lnk{word-break:keep-all}  /* 分かち書きの切れ目で折り返す */
 body.kids .grid,body.kids .layout .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-body.kids .home2:not(.solo) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:1000px){body.kids .grid,body.kids .layout .grid,body.kids .home2:not(.solo) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){body.kids .grid,body.kids .layout .grid,body.kids .home2:not(.solo) .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){body.kids .grid,body.kids .layout .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){body.kids .grid,body.kids .layout .grid{grid-template-columns:minmax(0,1fr)}}
 body.kids .card{background:#fff;border:2px solid var(--k,var(--rule));padding:10px 10px 14px}
-body.kids .plate{background:var(--k,var(--soft))}
+body.kids .plate{background-color:var(--k,var(--soft))}
 body.kids .plate>svg{width:38%;height:38%;stroke-width:1.4}
 body.kids .dot{width:12px;height:12px}
 body.kids .fmt{font-size:16px;margin-top:12px}
@@ -411,7 +413,7 @@ const WI={
  "地域・自治会":'<path d="M2.5 12l5-4.5 5 4.5M4 11v8h7v-8M12.5 8.5l4-3 5 4M14 19h6v-9"/>',
  "報道":FI["講演・トークイベント"]};
 const I_MORE='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
-const I_PAUSE='<path d="M9 6v12M15 6v12"/>', I_PLAY='<path d="M8 5.5l11 6.5-11 6.5z"/>';
+const I_MENU='<path d="M4 7h16M4 12h16M4 17h16"/>', I_CLOSE='<path d="M6 6l12 12M18 6L6 18"/>';
 const I_ANY='<path d="M12 4l9 16H3z"/>';
 const I_NEXT='<path d="M9 6l6 6-6 6"/>', I_PREV='<path d="M15 6l-6 6 6 6"/>', I_CLOCK='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 function ico(p,cls){return `<svg class="${cls||"ic"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`}
@@ -465,7 +467,7 @@ let FB={list:[],loaded:false,sending:false,ok:"",error:"",draft:{name:"",role:""
 let SUB={vals:{},aud:[],pur:[],sending:false,ok:"",error:""};
 let ROLE="", GOAL="";                 // ROLE は ROLES のキー。画面の立場ボタン（WHO）から決まる
 let WHO_ID="", WHO_MORE=false;
-let TICK_T0=Date.now(), TICK_PAUSED=false, TICK_AT=0;   // 縦に流れる新着：再描画しても位置が飛ばないよう、進んだ秒数を持つ
+let UPD_ALL=false, MENU=false, FB_OPEN=false;   // 今週の更新を全部開く／ヘッダーのメニュー／意見の入力欄
 let KIDS=false, PARENT=false;         // PrismKids（小学生）／「おうちの人に見せる」の表示
 let FAC_OPEN=false, FOPEN={grp:true,aud:true};
 const HOME_N=12;
@@ -527,7 +529,7 @@ function pickWho(id,keep){
  if(keep!==false)store(WHO_KEY,w.id);       // keep=false は、この画面を開いているあいだだけ
  render();}
 function clearWho(){WHO_ID="";ROLE="";GOAL="";store(WHO_KEY,null);render()}
-function openWho(){if(view!=="home")go('home');
+function openWho(){MENU=false;if(view!=="home")go('home');else render();
  const e=document.getElementById("whoq");if(e)e.scrollIntoView({block:"center"});
  const b=document.querySelector(".who");if(b)b.focus({preventScroll:true})}
 function toggleMore(){WHO_MORE=!WHO_MORE;render()}
@@ -565,7 +567,7 @@ function route(){
  if(view==="publish")return "#publish";
  if(view==="hub")return "#hub-"+hub.kind+"-"+encodeURIComponent(hub.key||"");
  return ""}
-function go(v){view=v;const h=route();
+function go(v){view=v;MENU=false;const h=route();
  if(location.hash!==h){try{history.pushState(null,"",h||(location.pathname+location.search))}catch(e){location.hash=h}}
  LAST=location.hash;window.scrollTo(0,0);render();focusMain()}
 function focusMain(){const m=document.getElementById("app");if(m)m.focus({preventScroll:true})}
@@ -582,7 +584,7 @@ function parseHash(h){let m;h=h||"";
  if((m=h.match(/^#hub-([a-z]+)-(.*)$/))){let key=m[2];try{key=decodeURIComponent(key)}catch(e){}
   if(hubOK(m[1],key)){hub={kind:m[1],key:key};view="hub";return}}
  view="home"}
-function fromHash(){if(location.hash===LAST)return;LAST=location.hash;parseHash(LAST);window.scrollTo(0,0);render();focusMain()}
+function fromHash(){if(location.hash===LAST)return;LAST=location.hash;MENU=false;parseHash(LAST);window.scrollTo(0,0);render();focusMain()}
 function openHub(k,key){hub={kind:k,key:key};go('hub')}
 function goStream(){resetF();F.stream=true;go('list')}
 function goList(){resetF();if(KIDS)F.role=true;go('list')}
@@ -682,11 +684,12 @@ function whoBtn(w){return `<button class="who" id="who-${WHO.indexOf(w)}" aria-p
 /* 立場：ピクトグラムつきの大きなボタンを1列に。選ぶと下の掲載がその場で絞り込まれ、もう一度押すと外れる */
 function whoStrip(){
  const grp=function(g){return WHO.filter(function(w){return w.g===g}).map(whoBtn).join("")};
- return `<section class="whosec"><h2 class="q" id="whoq">あなたは？</h2>
+ return `<section class="whosec"><div class="q-row"><h2 class="q" id="whoq">あなたは？</h2>
+  ${who()?"":`<span class="hint only-wide">${T("選ぶと、下の掲載があなた向けに絞り込まれます。","えらぶと、下{した}に あなたに あう ものが 出{で}ます。")}</span>`}</div>
  <div class="whos" role="group" aria-labelledby="whoq">${grp("main")}
   <button class="who" id="who-more" aria-expanded="${WHO_MORE}" aria-controls="who-rest" onclick="toggleMore()">${ico(I_MORE)}<span>そのほか</span></button></div>
  ${WHO_MORE?`<div class="whos" id="who-rest" role="group" aria-label="そのほかの立場">${grp("more")}</div>`:""}
- ${who()?goalsBlock():`<p class="hint" style="margin-top:8px">${T("選ぶと、下の掲載があなた向けに絞り込まれます。","えらぶと、下{した}に あなたに あう ものが 出{で}ます。")}</p>`}</section>`}
+ ${who()?goalsBlock():""}</section>`}
 function goalsBlock(){
  const gs=ROLES[ROLE].goals;
  const ks=Object.keys(gs).filter(function(k){return sentenceCount(k)>0});
@@ -698,9 +701,10 @@ function goalsBlock(){
 function hero(){
  const img=/^(https:\/\/|assets\/)[\w\-./%~]+$/.test(DB.hero||"")?DB.hero:"";      // build.py が site/assets/hero.* を見つけたときだけ入る
  return `<section class="hero ${img?"has-img":""}"${img?` style="background-image:url('${esc(img)}')"`:""}>
-  <div class="wrap"><div class="hero-t">
-   <h1><span class="ph">${T("科学と出会える、","科{か}学{がく}と 出{で}会{あ}える")}</span> <span class="ph">${T("もの・場所・催しの図鑑。","もの・場{ば}所{しょ}・もよおしの 図{ず}鑑{かん}。")}</span></h1>
-   <p class="tagline"><span class="ph">${T("AI時代だからこそ、","AI時{じ}代{だい}だからこそ、")}</span><span class="ph">${T("人の手でサイエンス","人{ひと}の 手{て}で サイエンス")}</span></p>
+  <div class="wrap"><div class="hero-t ${KIDS?"solo":""}">
+   <div><h1><span class="ph">${T("科学と出会える、","科{か}学{がく}と 出{で}会{あ}える")}</span> <span class="ph">${T("もの・場所・催しの図鑑。","もの・場{ば}所{しょ}・もよおしの 図{ず}鑑{かん}。")}</span></h1>
+   <p class="tagline"><span class="ph">${T("AI時代だからこそ、","AI時{じ}代{だい}だからこそ、")}</span><span class="ph">${T("人の手でサイエンス","人{ひと}の 手{て}で サイエンス")}</span></p></div>
+   ${KIDS?"":findBlock(AI.q)}
   </div></div></section>`}
 /* 入力欄は1つ。短い語はキーワード検索、文章は「文章で聞く」（askAI）へ送る */
 function isSentence(t){
@@ -708,13 +712,14 @@ function isSentence(t){
  if(/[。？?！!、]/.test(t))return true;
  return t.split(/[\s　]+/).some(function(w){return w.length>8&&/[ぁ-ん]/.test(w)})}
 function qHint(v){const e=document.getElementById("qhint");if(!e)return;
+ e.classList.toggle("idle",!String(v||"").trim());
  e.textContent=!String(v||"").trim()?HINT0():isSentence(v)?"文章として受け取り、AIが掲載の中から候補を選びます。":"キーワードでさがします。"}
-function HINT0(){return epOK()?"短いキーワードはそのままさがし、文章はAIが掲載の中から候補を選びます。":"掲載の名前・説明・提供者・話題のキーワードからさがします。"}
+function HINT0(){return epOK()?"短いキーワードでも、文章でもさがせます。文章はAIが掲載の中から候補を選びます。":"掲載の名前・説明・提供者・話題のキーワードからさがします。"}
 function submitSearch(t){
  t=String(t||"").trim(); if(!t)return;
  if(isSentence(t)){if(view!=="home"){view="home";go('home')}askAI(t);toFind();return}
  clearAI(true);resetF();F.q=t;go('list')}
-function toFind(){const e=document.getElementById("find");if(e&&e.scrollIntoView)e.scrollIntoView({block:"start"})}
+function toFind(){const e=document.getElementById("ai-result")||document.getElementById("find");if(e&&e.scrollIntoView)e.scrollIntoView({block:"start"})}
 function clearAI(quiet){AI={q:"",loading:false,answer:"",ids:[],error:""};if(!quiet)render()}
 function kw(w){resetF();F.q=w;if(KIDS)F.role=true;go('list')}
 function wordChips(){const ws=roleWords();if(!ws.length)return "";
@@ -725,12 +730,11 @@ function findBlock(val){
   <div class="findrow"><input id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" value="${esc(val||"")}"
     placeholder="${epOK()?"防災、顕微鏡 ／ 小4の35人に45分で防災を伝えたい":"防災、宇宙、顕微鏡、さかなクン…"}" oninput="qHint(this.value)">
    <button class="btn" type="submit">${AI.loading?"考えています…":"さがす"}</button></div>
-  <p class="hint" id="qhint">${HINT0()}</p>
-  ${view==="home"?wordChips():""}
-  ${view==="home"?aiResult():""}</form>`}
+  <p class="hint ${val?"":"idle"}" id="qhint">${HINT0()}</p>
+  ${view==="list"?wordChips():""}</form>`}
 function aiResult(){
  if(!AI.loading&&!AI.error&&!AI.answer&&!AI.ids.length)return "";
- return `<div role="status">
+ return `<div id="ai-result" role="status">
   ${AI.loading?`<div class="answer"><b>文章で聞いています</b>「${esc(AI.q)}」に合う掲載を選んでいます…</div>`:""}
   ${AI.error?`<div class="answer"><b>つながりませんでした</b>${esc(AI.error)}</div>`:""}
   ${AI.answer?`<div class="answer"><b>AIの回答</b>${esc(AI.answer)}
@@ -747,7 +751,7 @@ function listSection(){
  if(!all.length)return "";
  const title=w?(KIDS?rb(GOAL?KLAB[GOAL]||GOAL:"小{しょう}学{がく}生{せい}に あう もの")
    :esc(GOAL?GOAL:w.id+"のやりたいことに合うもの")):"掲載されているもの";
- return `<section style="--hc:#3b5bff"><div class="sec-hd"><h2>${title}</h2>
+ return `<section id="home-list" style="--hc:#3b5bff"><div class="sec-hd"><h2>${title}</h2>
    <span class="sub" role="status">${all.length}${T("件","こ")}${all.length>HOME_N?T("のうち、開始年が新しい"+HOME_N+"件","の うち "+HOME_N+"こ"):""}</span></div>
   <div class="grid">${all.slice(0,HOME_N).map(card).join("")}</div>
   ${all.length>HOME_N?`<p class="morerow"><button class="btn ghost" id="home-more" onclick="seeAll()">${T("すべて見る（"+all.length+"件）","ぜんぶ 見{み}る（"+all.length+"こ）")}</button></p>`:""}</section>`}
@@ -755,34 +759,26 @@ function seeAll(){resetF();
  const g=ROLE&&ROLES[ROLE]&&ROLES[ROLE].goals[GOAL];
  if(ROLE)F.role=true; if(g){if(g.grp)F.grp=g.grp;if(g.pu)F.purpose=g.pu}
  go('list')}
-/* 新着が縦に流れる枠。今週の更新（stream）があればそれを、なければ「毎週更新」と申告のある掲載を流す。
-   止めるボタンつき。マウスをのせる・キーボードで入る・「視差効果を減らす」設定でも止まる */
-function tickRows(){
+/* 今週の更新。止まった横並びで、まず4件。今週の更新（stream）があればそれを、なければ「毎週更新」と申告のある掲載を出す */
+function updRows(){
  const s=DB.stream||[];
  if(s.length)return {stream:true,n:s.length,rows:s.map(function(x){return `<a class="ti" href="${url(x.url)}" target="_blank" rel="noopener">
    <span class="f">${esc(x.at)}${x.fmt?"｜"+KL(x.fmt):""}</span><b>${esc(x.title)}</b><span class="p">${esc(x.provider||"")}</span></a>`})};
  const ch=DB.items.filter(isStream);
  return {stream:false,n:ch.length,rows:ch.map(function(i){return `<a class="ti" href="#item-${i.id}">
    <span class="f">${KL(i.fmt)}</span><b>${esc(i.title)}</b><span class="p">${esc(i.provider)}</span></a>`})}}
-function tickNow(dur){return TICK_PAUSED?TICK_AT:((Date.now()-TICK_T0)/1000)%dur}
-function tickToggle(dur){
- if(TICK_PAUSED){TICK_T0=Date.now()-TICK_AT*1000;TICK_PAUSED=false}
- else{TICK_AT=tickNow(dur);TICK_PAUSED=true}
- render()}
-function ticker(){
- const t=tickRows(); if(!t.n)return "";            // 流すものが0件なら、枠ごと出さない
- const wk=!DB.stream_days||DB.stream_days<=7, move=t.n>=4, dur=t.n*5;
- const name=t.stream?(wk?"今週の更新":"この1か月の更新"):"毎週更新の連載";
- const title=!KIDS?name:rb(t.stream?"新{あたら}しく 出{で}た もの":"毎{まい}週{しゅう} ふえる もの");
+function updates(){
+ const t=updRows(); if(!t.n)return "";            // 0件なら、枠ごと出さない
+ const wk=!DB.stream_days||DB.stream_days<=7, N=4, rest=t.n-N;
+ const title=KIDS?rb(t.stream?"新{あたら}しく 出{で}た もの":"毎{まい}週{しゅう} ふえる もの")
+   :(t.stream?(wk?"今週の更新":"この1か月の更新"):"毎週更新の連載");
  const note=t.stream?T("週1回、掲載元を見に行き、新しく出たものだけを並べています。","1週{しゅう}間{かん}に 1回{かい}、新{あたら}しい ものを しらべています。")
                     :T("提供者が「毎週更新」と申告している掲載です。","毎{まい}週{しゅう} 新{あたら}しい ものが 出{で}る ところです。");
- const dup=move?t.rows.join("").replace(/<a class="ti"/g,'<a class="ti dup" tabindex="-1" aria-hidden="true"'):"";
- return `<aside class="tick ${TICK_PAUSED?"paused":""} ${move?"":"still"}" aria-label="${name}">
-  <div class="tick-hd"><h2>${title}</h2><span class="n">${t.n}${T("件","こ")}</span>
-   ${move?`<button class="tick-btn" id="tick-btn" aria-pressed="${TICK_PAUSED}" aria-label="流れを止める" title="${TICK_PAUSED?"流す":"止める"}" onclick="tickToggle(${dur})">${ico(TICK_PAUSED?I_PLAY:I_PAUSE)}</button>`:""}</div>
-  <p class="hint tick-note">${note}</p>
-  <div class="tick-view"><div class="tick-roll" style="--dur:${dur}s;--off:-${tickNow(dur).toFixed(2)}s">${t.rows.join("")}${dup}</div></div>
-  <button class="lnk tick-more" id="tick-more" onclick="goStream()">${T("毎週更新の掲載を一覧で見る","ぜんぶ 見{み}る")}</button></aside>`}
+ return `<section id="updates" style="--hc:#00a05f"><div class="sec-hd"><h2>${title}</h2>
+   <span class="sub">${t.n}${T("件。","こ。")}${note}</span>
+   <button class="lnk more" id="upd-list" onclick="goStream()">${T("毎週更新の掲載を一覧で見る","ぜんぶ 見{み}る")}</button></div>
+  <div class="upd">${(UPD_ALL?t.rows:t.rows.slice(0,N)).join("")}</div>
+  ${rest>0?`<p class="morerow"><button class="btn ghost" id="upd-more" aria-expanded="${UPD_ALL}" onclick="UPD_ALL=!UPD_ALL;render()">${UPD_ALL?"たたむ":T("残り"+rest+"件も見る","のこり "+rest+"こも 見{み}る")}</button></p>`:""}</section>`}
 function hagiizSection(){
  const hs=DB.items.filter(function(i){return i.hagiiz}); if(!hs.length)return "";
  return `<section class="hz" style="--hc:#f0407f"><div class="sec-hd"><h2>${T("HagiiZが関わったもの","HagiiZが かかわった もの")}</h2>
@@ -793,7 +789,7 @@ function hagiizSection(){
 function verbSection(){
  const gs=DB.groups.filter(function(g){return VERB[g]&&DB.items.some(function(i){return i.grp===g})});
  if(!gs.length)return "";
- return `<section style="--hc:#8b5cf6"><div class="sec-hd"><h2>${T("何をしたいかで選ぶ","なにを したいかで えらぶ")}</h2>
+ return `<section id="verbs" style="--hc:#8b5cf6;scroll-margin-top:72px"><div class="sec-hd"><h2>${T("何をしたいかで選ぶ","なにを したいかで えらぶ")}</h2>
    <button class="lnk more" onclick="goList()">${T("すべての掲載を見る","ぜんぶ 見{み}る")}</button></div>
   <div class="rows">${gs.map(function(g,n){const s=SPEC[SPEC_KEYS[(n*3)%SPEC_KEYS.length]];
    return `<a class="row" href="#hub-verb-${encodeURIComponent(g)}" style="--d:${s.d}">${ico(VI[g]||I_ANY)}
@@ -808,12 +804,14 @@ function footer(){return `<footer>プリズムは、科学と出会える「も�
  掲載${DB.items.length}件は実在の提供者です。価格の一部はダミーです。詳細ページのアイコンは各提供者サイトのファビコンです。掲載の並び順は販売していません。<br>
  掲載の削除・修正のご依頼はこちらまで：hagiiz.syde.project★gmail.com（★を@に変えてください）</footer>`}
 function viewHome(){
- const w=who(), lead=w&&(w.id==="先生"||w.id==="保護者"), tk=ticker();
+ const w=who(), lead=w&&(w.id==="先生"||w.id==="保護者");
  return `${hero()}<div class="wrap">
+ ${aiResult()}
  ${whoStrip()}
  ${lead?rescueRow():""}
- <div class="home2 ${tk?"":"solo"}">${listSection()}${tk}</div>
- ${KIDS?kidsWords():findBlock(AI.q)}
+ ${listSection()}
+ ${updates()}
+ ${KIDS?kidsWords():""}
  ${hagiizSection()}
  ${verbSection()}
  ${lead||KIDS?"":rescueRow()}
@@ -969,6 +967,8 @@ async function sendFeedback(){
  }catch(e){FB.error="送信に失敗しました（"+e.message+"）"}
  FB.sending=false;render();
 }
+function fbToggle(){fbDraft();FB_OPEN=!FB_OPEN;render();
+ if(FB_OPEN){const e=document.getElementById("fbmsg");if(e)e.focus()}}
 function fbSection(){
  if(!epOK())return "";                       // 送信先がないと読むことも送ることもできないので、枠ごと出さない
  if(KIDS&&!FB.list.length)return "";         // PrismKids では入力欄を出さない
@@ -976,14 +976,13 @@ function fbSection(){
    <div class="fb panel"><div class="by"><b>${esc(f.name)}</b>${f.role?`<span class="tag">${esc(f.role)}</span>`:""}<span>${esc(f.at)}</span></div>
     <p>${esc(f.message)}</p>
     ${f.reply?`<div class="reply"><b>運営から</b>${esc(f.reply)}</div>`:""}</div>`).join("")}</div>`:"";
- const form=KIDS?"":`<div class="panel key">
-    <h3>意見・感想を送信する</h3>
-    <div class="fld" style="margin-top:4px"><label for="fbname">名前（任意）</label>
+ const form=KIDS||!FB_OPEN?"":`<div class="panel key fbform" id="fbform">
+    <div class="fld" style="margin-top:0"><label for="fbmsg">意見・感想</label>
+     <textarea id="fbmsg" placeholder="使ってみて困ったこと、あったらいいもの、さがしても見つからなかったものなど" oninput="fbDraft()">${esc(FB.draft.msg)}</textarea></div>
+    <div class="fld"><label for="fbname">名前（任意）</label>
      <input id="fbname" value="${esc(FB.draft.name)}" placeholder="匿名で構いません" oninput="fbDraft()"></div>
     <div class="fld"><span class="lb" id="fbrole-lb">立場（任意）</span>
      <div class="chips" role="group" aria-labelledby="fbrole-lb">${FB_ROLES.map((x,n)=>`<button class="chip" type="button" id="fbrole-${n}" aria-pressed="${FB.draft.role===x}" data-v="${esc(x)}" onclick="fbRole(this.dataset.v)">${x}</button>`).join("")}</div></div>
-    <div class="fld"><label for="fbmsg">意見・感想</label>
-     <textarea id="fbmsg" placeholder="使ってみて困ったこと、あったらいいもの、探しても見つからなかったものなど" oninput="fbDraft()">${esc(FB.draft.msg)}</textarea></div>
     <button class="btn send" id="fb-send" onclick="sendFeedback()" ${FB.sending?"disabled":""}>${FB.sending?"送信しています…":"送信する"}</button>
     <p class="hint" style="margin-top:10px">いただいた内容は確認のうえ掲載します。すぐには表示されません。<br>
      名前を空欄にすると「匿名」と表示されます。連絡先は集めていません。</p>
@@ -992,7 +991,9 @@ function fbSection(){
    </div>`;
  return `<section style="--hc:#00afba"><div class="sec-hd"><h2>${T("みんなの声","みんなの 声{こえ}")}</h2>
    <span class="sub">${FB.list.length?FB.list.length+"件":"このサイトへの意見・感想"}</span></div>
-  <div class="fbwrap ${list&&form?"":"solo"}">${list}${form}</div></section>`}
+  ${list}
+  ${KIDS?"":`<p class="morerow"><button class="btn ghost" id="fb-open" aria-expanded="${FB_OPEN}" aria-controls="fbform" onclick="fbToggle()">${FB_OPEN?"入力欄を閉じる":"意見・感想を送信する"}</button></p>`}
+  ${form}</section>`}
 
 /* ───────── 一覧 ───────── */
 function hay(i){return (i.title+i.desc+i.provider+i.topics.join("")+i.fmt+i.field).toLowerCase()}
@@ -1256,11 +1257,31 @@ function viewPublish(){
  <p class="lead">掲載の経路は3つあります。書ける範囲がそれぞれ違います。掲載は無料で、並び順は販売していません。</p>
  <section style="margin-top:24px">${postRows()}</section>${footer()}</div>`}
 
-function headerHTML(){return `<div class="hd">
+function toggleMenu(){MENU=!MENU;render()}
+function goVerbs(){MENU=false;if(view!=="home")go('home');else render();
+ const e=document.getElementById("verbs");if(e)e.scrollIntoView({block:"start"})}
+/* ヘッダー。広い画面（960px〜）は項目が横に並ぶ。狭い画面は ロゴ／さがす／掲載する／メニュー の1行で、残りはメニューの中 */
+function headerHTML(){
+ if(KIDS)return `<div class="hd">
  <button class="logo" id="hd-logo" onclick="go('home')" aria-label="プリズム ホームへ">${LOGO}<span>プリズム</span></button>
  <button class="nv" id="hd-find" onclick="goList()">さがす</button>
- ${KIDS?`<button class="nv post" id="hd-who" onclick="openWho()">${rb("立{たち}場{ば}を かえる")}</button>`
-       :`<button class="nv post" id="hd-post" onclick="go('publish')">掲載する</button>`}</div>`}
+ <button class="nv post" id="hd-who" onclick="openWho()">${rb("立{たち}場{ば}を かえる")}</button></div>`;
+ const w=who(), nS=DB.items.filter(isStream).length;
+ return `<div class="hd">
+ <button class="logo" id="hd-logo" onclick="go('home')" aria-label="プリズム ホームへ">${LOGO}<span>プリズム</span></button>
+ <button class="nv" id="hd-find" onclick="goList()">さがす</button>
+ <button class="nv x" id="hd-verbs" onclick="goVerbs()">したいことで選ぶ</button>
+ ${nS?`<button class="nv x" id="hd-weekly" onclick="goStream()">毎週更新</button>`:""}
+ <button class="nv x" id="hd-rescue" onclick="openHub('rescue','')">時間がない人へ</button>
+ <button class="nv x who-now" id="hd-who" onclick="openWho()">${w?ico(WI[w.id]||I_ANY)+esc(w.id):"立場を選ぶ"}</button>
+ <button class="nv post" id="hd-post" onclick="go('publish')">掲載する</button>
+ <button class="nv menu" id="hd-menu" aria-expanded="${MENU}" aria-controls="hd-panel" aria-label="${MENU?"メニューを閉じる":"メニューを開く"}" onclick="toggleMenu()">${ico(MENU?I_CLOSE:I_MENU)}</button></div>
+ ${MENU?`<nav class="hd-panel" id="hd-panel" aria-label="メニュー">
+  <button class="row" id="m-verbs" onclick="goVerbs()"><span class="tx"><b>したいことで選ぶ</b><span>みる・きく／つかう／よむ／やってみる／よぶ・あう／いく</span></span>${ico(I_NEXT,"ic go")}</button>
+  ${nS?`<button class="row" id="m-weekly" onclick="goStream()"><span class="tx"><b>毎週更新</b><span>提供者が「毎週更新」と申告している掲載 ${nS}件</span></span>${ico(I_NEXT,"ic go")}</button>`:""}
+  <button class="row" id="m-rescue" onclick="openHub('rescue','')"><span class="tx"><b>時間がない人へ</b><span>進行表・準備物まで入った一式</span></span>${ico(I_NEXT,"ic go")}</button>
+  <button class="row" id="m-who" onclick="openWho()"><span class="tx"><b>${w?"立場："+esc(w.id):"立場を選ぶ"}</b><span>${w?"変更する":"選ぶと、掲載があなた向けに絞り込まれます"}</span></span>${ico(I_NEXT,"ic go")}</button>
+  <button class="row" id="m-post" onclick="go('publish')"><span class="tx"><b>掲載する</b><span>教材・講演・施設・見つけたものを載せる</span></span>${ico(I_NEXT,"ic go")}</button></nav>`:""}`}
 function pageTitle(){const base="プリズム｜科学と出会える、もの・場所・催しの図鑑";
  if(view==="detail"&&it(curId))return it(curId).title+"｜プリズム";
  if(view==="list")return "さがす｜プリズム";
@@ -1284,6 +1305,7 @@ function render(){const V={home:viewHome,list:viewList,detail:viewDetail,publish
 
 (function(){const v=stored(WHO_KEY), w=WHO.filter(function(x){return x.id===v})[0];
  if(w){WHO_ID=w.id;ROLE=w.role;WHO_MORE=w.g==="more"}})();
+window.addEventListener("keydown",function(e){if(e.key==="Escape"&&MENU){MENU=false;render()}});
 window.addEventListener("hashchange",fromHash);
 window.addEventListener("popstate",fromHash);
 LAST=location.hash;parseHash(LAST);render();loadFeedback();
